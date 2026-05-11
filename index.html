@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书内容标注平台</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="panel-section">
+                    <h3>待标注图书</h3>
+                    <div class="book-list" id="bookList"></div>
+                </div>
+                <div class="panel-section">
+                    <h3>标注进度</h3>
+                    <div class="progress-stats">
+                        <div class="stat-row">
+                            <span>总任务</span>
+                            <span id="totalTasks">4条</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>已完成</span>
+                            <span id="completedTasks">1条</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text">完成率 <span id="completionRate">25%</span></div>
+                    </div>
+                </div>
+                <div class="panel-section">
+                    <h3>已标注图书</h3>
+                    <div class="book-list" id="completedBookList"></div>
+                </div>
+            </div>
+
+            <div class="center-panel">
+                <div class="content-header">
+                    <h1 id="currentTitle">红楼梦 - 第三回</h1>
+                </div>
+                <div class="content-preview" id="contentPreview">
+                    <div class="text-content" id="textContent" contenteditable="false">
+                        <p>黛玉方进入房时，只见两个人搀着一位鬓发如银的老母迎上来，黛玉便知是他外祖母。方欲拜见时，早被他外祖母一把搂入怀中，心肝儿肉叫着大哭起来。当下地下侍立之人，无不掩面涕泣，黛玉也哭个不住。一时众人慢慢解劝住了，黛玉方拜见了外祖母。</p>
+                        <p>当下贾母一一指与黛玉："这是你大舅母；这是你二舅母；这是你先珠大哥的媳妇珠大嫂子。"黛玉一一拜见。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="tools-section">
+                    <div class="section-header">
+                        <h3>标签分类管理</h3>
+                        <button class="btn-import" onclick="showImportModal()">导入文档</button>
+                    </div>
+
+                    <div class="tag-input-row">
+                        <input type="text" id="newTagInput" placeholder="输入分类名称">
+                        <button class="btn btn-primary" onclick="addTagCategory()">新增分类</button>
+                    </div>
+
+                    <div class="tag-categories" id="tagCategories"></div>
+
+                    <div class="tool-group">
+                        <h4>文本分类</h4>
+                        <div class="radio-group" id="classificationGroup"></div>
+                    </div>
+
+                    <div class="tool-group">
+                        <h4>标注备注</h4>
+                        <input type="text" id="annotationNote" placeholder="输入标注说明">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-bar">
+            <div class="bottom-actions">
+                <button class="btn btn-gray" onclick="prevItem()">上一条</button>
+                <button class="btn btn-orange" onclick="skipItem()">跳过</button>
+                <button class="btn btn-green" onclick="saveDraft()">保存</button>
+                <button class="btn btn-blue" id="submitBtn" onclick="submitAnnotation()">提交标注</button>
+                <button class="btn btn-gray" onclick="nextItem()">下一条</button>
+            </div>
+            <div class="rules-hint">
+                <p>导入文档自动新增左侧记录，点击可切换展示内容</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>导入文档</h3>
+                <span class="close" onclick="closeImportModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="file-upload" id="fileUpload">
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                        <span>点击或拖拽文件到此处（支持 .txt, .md, .docx）</span>
+                        <input type="file" id="fileInput" accept=".txt,.md,.docx" onchange="handleFileUpload(event)">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="addTagModal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>添加标签</h3>
+                <span class="close" onclick="closeAddTagModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="tag-input-row">
+                    <input type="text" id="tagNameInput" placeholder="输入标签名称">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="confirmAddTag()">确定</button>
+                    <button class="btn btn-gray" onclick="closeAddTagModal()">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="annotation-popup" id="annotationPopup">
+        <div class="popup-header">
+            <span>添加标注</span>
+            <button class="popup-close" onclick="closeAnnotationPopup()">&times;</button>
+        </div>
+        <div class="popup-content" id="popupContent"></div>
+        <div class="popup-footer">
+            <button class="btn btn-blue" onclick="applySelectedTags()">确认标注</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
